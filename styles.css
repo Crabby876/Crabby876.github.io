@@ -920,3 +920,308 @@ h2 {
   caret-color: var(--accent);
 }
 .repl-input::placeholder { color: hsl(150 15% 85% / 0.35); }
+
+/* ===== Scroll lock during the console intro ===== */
+html { scrollbar-gutter: stable; }   /* no layout jump when the scrollbar comes back */
+html.intro-lock,
+html.intro-lock body { overflow: hidden; overscroll-behavior: none; }
+html.intro-lock .scroll-hint { opacity: 0; }
+.scroll-hint { transition: opacity 0.6s; }
+
+/* ===== About: bento grid ===== */
+#about h2 { margin-bottom: 2.5rem; }
+.bento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: minmax(150px, auto);
+  gap: 16px;
+}
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px;
+  border-radius: var(--radius);
+  background: hsl(165 25% 22% / 0.45);
+  border: 1px solid hsl(150 15% 75% / 0.2);
+  overflow: hidden;
+  transition: border-color 0.3s, transform 0.4s var(--ease), background 0.3s, opacity 0.9s var(--ease);
+}
+.tile:hover { border-color: var(--accent); background: hsl(165 25% 24% / 0.6); }
+.tile.in-view:hover { transform: translateY(-4px); }
+.tile h3 { font-size: 1.2rem; font-weight: 600; margin-bottom: 0.5rem; }
+.tile p { color: hsl(150 15% 80%); }
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 42px; height: 42px;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: hsl(158 50% 45% / 0.15);
+}
+.tile-icon svg { width: 22px; height: 22px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tile-intro { grid-column: span 2; grid-row: span 2; justify-content: flex-end; padding: 34px; }
+.tile-intro::before {
+  content: "";
+  position: absolute;
+  right: -80px; top: -80px;
+  width: 280px; height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, hsl(158 50% 45% / 0.35), transparent 70%);
+  pointer-events: none;
+}
+.tile-intro h3 { font-size: clamp(1.6rem, 2.6vw, 2.1rem); line-height: 1.15; }
+.tile-intro p { font-size: 1.08rem; max-width: 30rem; }
+.tile-intro .btn { align-self: flex-start; }
+.tile-stat { justify-content: center; align-items: flex-start; }
+.tile-stat strong { font-size: 2.8rem; font-weight: 600; line-height: 1; color: var(--accent); margin-bottom: 8px; }
+.tile-stat span { color: var(--muted-light); }
+.tile-half { grid-column: span 2; }
+.tile-ai { background: linear-gradient(135deg, hsl(158 50% 45% / 0.25), hsl(165 25% 22% / 0.45)); }
+.tile-ai .card-link { margin-top: 1rem; color: #fff; }
+.tile-skills .marquee-mask { margin: 0.75rem -26px 0; }
+.tile-skills .marquee { animation-duration: 30s; }
+@media (max-width: 1000px) {
+  .bento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tile-intro, .tile-half { grid-column: span 2; }
+  .tile-intro { grid-row: auto; }
+}
+@media (max-width: 520px) {
+  .tile { padding: 22px; }
+  .tile-stat strong { font-size: 2.2rem; }
+}
+
+/* ===== Timeline: travelling light on the progress line ===== */
+.tl-head {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 16px; height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 6px hsl(158 50% 45% / 0.25), 0 0 24px 6px hsl(158 50% 45% / 0.6);
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+  z-index: 2;
+}
+.tl-head.visible { opacity: 1; }
+@media (max-width: 899px) {
+  .tl-head { left: 11px; }
+}
+
+/* ===== Certificates ===== */
+.cert-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+@media (max-width: 800px) { .cert-grid { grid-template-columns: minmax(0, 1fr); } .cert { padding: 22px; } }
+.cert h3 { overflow-wrap: anywhere; }
+.cert {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 28px;
+  border-radius: var(--radius);
+  background: hsl(0 0% 100% / 0.8);
+  border: 1px solid hsl(0 0% 100% / 0.9);
+  box-shadow: var(--shadow-glass);
+  transition: border-color 0.3s, box-shadow 0.4s, transform 0.9s var(--ease), opacity 0.9s var(--ease);
+}
+.cert:hover { border-color: var(--accent); box-shadow: 0 20px 40px -15px hsl(158 50% 45% / 0.35); }
+.cert-top { display: flex; align-items: center; justify-content: space-between; }
+.cert-icon {
+  display: grid; place-items: center;
+  width: 48px; height: 48px;
+  border-radius: 14px;
+  background: hsl(158 42% 32% / 0.1);
+}
+.cert-icon svg { width: 26px; height: 26px; fill: none; stroke: var(--primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cert-ring { position: relative; width: 84px; height: 84px; }
+.cert-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.cert-ring circle { fill: none; stroke-width: 7; }
+.ring-bg { stroke: hsl(158 42% 32% / 0.12); }
+.ring-fg {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  stroke-dasharray: 213.6;
+  stroke-dashoffset: 213.6;
+  transition: stroke-dashoffset 1.6s var(--ease) 0.3s;
+}
+.cert.in-view .ring-fg { stroke-dashoffset: calc(213.6 * (1 - var(--p))); }
+.ring-value {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--primary);
+}
+.cert-issuer { font-family: "JetBrains Mono", monospace; font-size: 0.78rem; color: var(--muted); }
+.cert h3 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; margin: 0.35rem 0 0.4rem; }
+.cert-score { color: var(--primary); font-weight: 600; }
+.cert-facts { list-style: none; margin: 0.9rem 0 1.3rem; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.cert-facts li {
+  font-size: 0.8rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: hsl(158 42% 32% / 0.08);
+  color: var(--primary);
+}
+.cert-text { display: flex; flex-direction: column; flex: 1; }
+.cert-verify { margin-top: auto; align-self: flex-start; }
+.cert-official { margin-top: auto; font-size: 0.85rem; color: var(--muted); }
+
+/* ===== Footer: personal closing ===== */
+.site-footer {
+  background: #000;
+  padding: 7rem 0 3.5rem;
+  padding-left: 72px;
+  text-align: center;
+}
+.signoff {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(3.2rem, 9vw, 7rem);
+  line-height: 1.25;
+  color: var(--primary);
+  max-width: 18em;
+  margin: 0 auto;
+  text-shadow: 0 0 34px hsl(158 42% 32% / 0.55);
+  /* written with the scroll: --write goes from 0 (hidden) to 1 (fully written) */
+  clip-path: inset(-20% calc(100% - var(--write, 0) * 105%) -20% -5%);
+}
+.signature {
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+  color: var(--primary);
+  margin-top: 1.5rem;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s 2.4s, transform 0.8s 2.4s;
+}
+.site-footer .in-view .signature { opacity: 0.85; transform: none; }
+.footer-copy { margin-top: 9rem; color: hsl(150 10% 45%); font-size: 0.85rem; }
+@media (prefers-reduced-motion: reduce) {
+  .signoff { clip-path: none; }
+  .signature { opacity: 0.85; transform: none; }
+  .ring-fg { stroke-dashoffset: calc(213.6 * (1 - var(--p))); }
+}
+
+/* Footer watermark: transparent grey text running from bottom left to top right */
+.site-footer { position: relative; overflow: hidden; --wm: clamp(3.4rem, 10vw, 11rem); }
+.site-footer > .container { position: relative; z-index: 1; }
+.site-footer::before,
+.site-footer::after {
+  content: "Presented by\A Doruk";   /* \A = line break */
+  position: absolute;
+  left: calc(50% + 36px);   /* centre of the area next to the sidebar */
+  top: 56%;                 /* a bit lower, so the green Doruk sits under the quote */
+  transform: translate(-50%, -50%) rotate(-14deg);
+  white-space: pre;
+  text-align: center;
+  line-height: 0.95;
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: var(--wm);
+  letter-spacing: -0.03em;
+  color: rgb(255 255 255 / 0.06);
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+/* Green handwritten "Doruk" on top of the grey watermark "Doruk":
+   same centre and angle, then moved down by half a watermark line so it lands on the second line */
+.site-footer::after {
+  content: "Doruk";
+  white-space: nowrap;
+  font-family: "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: calc(var(--wm) * 0.6);   /* smaller than the watermark, so the quote stays readable */
+  line-height: 1;
+  letter-spacing: 0;
+  transform: translate(-50%, -50%) rotate(-14deg) translateY(calc(var(--wm) * 0.475));
+  color: var(--primary);
+  text-shadow: 0 0 34px hsl(158 42% 32% / 0.55);
+  opacity: var(--sign, 0);   /* appears with the scroll, after the quote is written */
+  z-index: 0;
+}
+@media (prefers-reduced-motion: reduce) { .site-footer { --write: 1; --sign: 1; } }
+
+/* ===== Skip intro button ===== */
+.skip-intro {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  padding: 9px 18px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: hsl(0 0% 100% / 0.7);
+  backdrop-filter: blur(6px);
+  color: var(--foreground);
+  font: 500 0.85rem/1 "Inter", system-ui, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s, visibility 0.4s, border-color 0.3s;
+}
+.skip-intro:hover { border-color: var(--accent); }
+.skip-intro:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+html.intro-lock .skip-intro { opacity: 1; visibility: visible; }
+
+/* ===== Projects on dark green (sections alternate light / dark) ===== */
+#projects .muted { color: var(--muted-light); }
+#projects .desc { color: hsl(150 15% 80%); }
+#projects .tagline { color: var(--accent); }
+#projects .tech span {
+  background: hsl(0 0% 100% / 0.06);
+  border-color: hsl(150 15% 75% / 0.25);
+  color: hsl(158 45% 70%);
+}
+#projects .card-link { color: #fff; }
+#projects .card-link:hover { color: var(--accent); }
+#projects .wheel-ring {
+  border-color: hsl(150 15% 75% / 0.28);
+  box-shadow: inset 0 0 0 26px hsl(0 0% 100% / 0.03);
+}
+#projects .wheel-ring::before { border-color: hsl(150 15% 75% / 0.15); }
+#projects .spoke {
+  background: linear-gradient(transparent 4%, hsl(150 15% 75% / 0.15) 4%, hsl(150 15% 75% / 0.15) 96%, transparent 96%);
+}
+#projects .hub { background: var(--accent); box-shadow: 0 0 0 10px hsl(158 50% 45% / 0.2), 0 0 40px hsl(158 50% 45% / 0.4); }
+#projects .wheel-item { border-color: hsl(150 15% 75% / 0.35); box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.6); }
+#projects .wheel-item.active { border-color: var(--accent); }
+#projects .wheel-dots button { background: hsl(150 15% 75% / 0.3); }
+#projects .wheel-dots button.active { background: var(--accent); }
+#projects .m-card {
+  background: hsl(165 25% 22% / 0.45);
+  border-color: hsl(150 15% 75% / 0.2);
+}
+
+/* Hint at the end of the page: keep scrolling to write the quote */
+.keep-scrolling {
+  position: absolute;
+  right: 24px;
+  bottom: -6px;              /* same height as the © line, bottom right */
+  width: 22px; height: 36px;
+  border: 2px solid hsl(158 42% 32% / 0.7);
+  border-radius: 999px;
+  transition: opacity 0.4s;
+}
+.keep-scrolling span {
+  position: absolute;
+  top: 7px; left: 50%;
+  width: 4px; height: 7px;
+  margin-left: -2px;
+  border-radius: 4px;
+  background: var(--primary);
+  animation: wheel 1.8s ease-in-out infinite;
+}
+.site-footer.writing .keep-scrolling { opacity: 0; }
+@media (prefers-reduced-motion: reduce) { .keep-scrolling { display: none; } }

@@ -1,5 +1,24 @@
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// ===== Scroll lock while the intro code is typed and "run" =====
+// The page starts at the top and can't be scrolled until the name, slogan and buttons have appeared.
+const introLock = !reduceMotion;
+if (introLock) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.scrollTo(0, 0);
+  document.documentElement.classList.add('intro-lock');
+  // Sidebar/hero links would still jump; block in-page links until the intro is done
+  document.addEventListener('click', blockAnchors, true);
+}
+function blockAnchors(e) {
+  const a = e.target.closest('a[href^="#"]');
+  if (a && document.documentElement.classList.contains('intro-lock')) e.preventDefault();
+}
+function unlockScroll() {
+  document.documentElement.classList.remove('intro-lock');
+  document.removeEventListener('click', blockAnchors, true);
+}
+
 // ===== Language (EN / DE) =====
 // Saved choice first, otherwise the browser language
 function loadLang() {
@@ -16,7 +35,7 @@ const T = {
     title: "Doruk Güler · Portfolio",
     metaDesc: "Portfolio of Doruk Güler – IMS student focused on software development, games and machine learning.",
     navAbout: "About", navJourney: "Journey", navProjects: "Projects", navContact: "Contact", navHome: "Home",
-    heroBio: "IMS student on a mission to become an expert in coding.",
+    heroBio: "From curiosity to code. From ideas to impact.",
     heroProjects: 'View projects <span aria-hidden="true">→</span>',
     heroContact: "Contact",
     scrollDown: "Scroll down",
@@ -39,13 +58,30 @@ const T = {
     open: "Open",
     screenshotOf: "Screenshot of",
     showProject: "Show project",
-    console: "IMS student on a mission to become an expert in coding",
+    console: "From curiosity to code. From ideas to impact.",
+    navCerts: "Certificates",
+    skipIntro: "Skip intro",
+    bIntroTitle: "IMS student from Switzerland",
+    bIntro: "I'm {age} and passionate about computer science and technology – with every project I build, my skills grow a little more.",
+    bStartTitle: "From Scratch to real code",
+    bStart: "It started with simple Scratch animations. Today I build with C#, Python and more – and turn ideas into apps that actually work.",
+    bAiTitle: "Developing with AI",
+    bAi: "AI is changing how software gets built. I'm taking courses and becoming an expert in developing with AI.",
+    bAiLink: "See my certificates <span aria-hidden=\"true\">→</span>",
+    bNowTitle: "Right now",
+    bNow: "Building a website for my first client – an exciting step into real projects.",
+    bSkillsTitle: "My toolbox",
+    certTitle: "My <span class=\"accent-primary\">certificates</span>",
+    certSub: "Courses and exams I've completed – the ones with an online check can be verified directly.",
+    verify: "Verify certificate",
+    officialExam: "Official language exam",
+    signoff: "Fail fast. Learn faster.",
   },
   de: {
     title: "Doruk Güler · Portfolio",
     metaDesc: "Portfolio von Doruk Güler – IMS-Schüler mit Fokus auf Softwareentwicklung, Games und Machine Learning.",
     navAbout: "Über mich", navJourney: "Werdegang", navProjects: "Projekte", navContact: "Kontakt", navHome: "Nach oben",
-    heroBio: "IMS-Schüler mit einer Mission: Experte im Programmieren werden.",
+    heroBio: "Aus Neugier wird Code. Aus Ideen wird Wirkung.",
     heroProjects: 'Projekte ansehen <span aria-hidden="true">→</span>',
     heroContact: "Kontakt",
     scrollDown: "Nach unten scrollen",
@@ -68,7 +104,24 @@ const T = {
     open: "Öffnen:",
     screenshotOf: "Screenshot von",
     showProject: "Projekt anzeigen",
-    console: "IMS-Schüler mit einer Mission: Experte im Programmieren werden",
+    console: "Aus Neugier wird Code. Aus Ideen wird Wirkung.",
+    navCerts: "Zertifikate",
+    skipIntro: "Intro überspringen",
+    bIntroTitle: "IMS-Schüler aus der Schweiz",
+    bIntro: "Ich bin {age} und begeistere mich für Informatik und Technik – mit jedem Projekt, das ich baue, wachsen meine Skills ein Stück weiter.",
+    bStartTitle: "Von Scratch zu echtem Code",
+    bStart: "Angefangen hat alles mit einfachen Scratch-Animationen. Heute baue ich mit C#, Python und mehr – und mache aus Ideen Apps, die wirklich funktionieren.",
+    bAiTitle: "Entwickeln mit KI",
+    bAi: "KI verändert, wie Software entsteht. Ich besuche Kurse und werde zum Experten fürs Entwickeln mit KI.",
+    bAiLink: "Zu meinen Zertifikaten <span aria-hidden=\"true\">→</span>",
+    bNowTitle: "Im Moment",
+    bNow: "Ich baue eine Website für meinen ersten Kunden – ein spannender Schritt in echte Projekte.",
+    bSkillsTitle: "Meine Toolbox",
+    certTitle: "Meine <span class=\"accent-primary\">Zertifikate</span>",
+    certSub: "Kurse und Prüfungen, die ich abgeschlossen habe – die mit Online-Prüfung kannst du direkt verifizieren.",
+    verify: "Zertifikat verifizieren",
+    officialExam: "Offizielle Sprachprüfung",
+    signoff: "Fail fast. Learn faster.",
   },
 };
 const t = key => T[lang][key] ?? T.en[key];
@@ -401,6 +454,7 @@ const journey = [
       de: "Dieses Jahr bin ich in die Welt der KI-Programmierung und des Prompt Engineerings eingetaucht und habe jeden Kurs aufgesogen, den ich finden konnte. Heute setze ich Claude und Codex professionell im Arbeitsalltag ein – so liefere ich schneller bessere Ergebnisse und sorge dafür, dass meine Kunden zufrieden sind.",
     },
     tags: ["Prompt Engineering", "Claude", "Codex"],
+    link: { href: "#certificates", label: { en: "See my certificates", de: "Zu meinen Zertifikaten" } },
     now: true,
   },
 ];
@@ -414,6 +468,17 @@ tlList.innerHTML = journey.map((j, i) => `
 const tlItems = [...tlList.children];
 
 // Fills in the timeline cards in the current language (the items themselves stay, so the animation state is kept)
+// Icons (used by the certificate cards)
+const ART = {
+  gaming: '<svg viewBox="0 0 24 24"><line x1="6" y1="11" x2="10" y2="11"/><line x1="8" y1="9" x2="8" y2="13"/><line x1="15" y1="12" x2="15.01" y2="12"/><line x1="18" y1="10" x2="18.01" y2="10"/><path d="M17.32 5H6.68a4 4 0 0 0-3.978 3.59l-.9 7.2A3 3 0 0 0 4.784 19c.86 0 1.67-.4 2.2-1.07L8.5 16h7l1.516 1.93A2.8 2.8 0 0 0 19.216 19a3 3 0 0 0 2.98-3.21l-.9-7.2A4 4 0 0 0 17.32 5z"/></svg>',
+  java: '<i class="devicon-java-plain"></i>',
+  roblox: '<svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>',
+  php: '<i class="devicon-php-plain"></i>',
+  ai: '<svg viewBox="0 0 24 24"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>',
+};
+// In-page links (#…) stay in the tab, everything else opens in a new one
+const linkAttrs = href => (href.startsWith('#') ? '' : ' target="_blank" rel="noreferrer"');
+
 function renderJourneyTexts() {
   journey.forEach((j, i) => {
     tlItems[i].querySelector('.tl-card').innerHTML = `
@@ -422,19 +487,116 @@ function renderJourneyTexts() {
       <h3>${L(j.title)}</h3>
       <p>${L(j.text)}</p>
       <div class="tl-tags">${j.tags.map(tag => `<span>${L(tag)}</span>`).join('')}</div>
-      ${j.link ? `<a class="card-link" href="${j.link.href}" target="_blank" rel="noreferrer">${L(j.link.label)} ${arrowSVG}</a>` : ''}`;
+      ${j.link ? `<a class="card-link" href="${j.link.href}"${linkAttrs(j.link.href)}>${L(j.link.label)} ${arrowSVG}</a>` : ''}`;
   });
 }
 
 const timeline = document.getElementById('timeline');
 const tlFill = document.getElementById('tlFill');
+const tlHead = document.createElement('span');
+tlHead.className = 'tl-head';
+tlHead.setAttribute('aria-hidden', 'true');
+timeline.appendChild(tlHead);
 function updateTimeline() {
   const mark = window.innerHeight * 0.62;          // the line "draws" up to this point on screen
   const r = timeline.getBoundingClientRect();
-  tlFill.style.transform = `scaleY(${clamp((mark - r.top) / r.height)})`;
+  const p = clamp((mark - r.top) / r.height);
+  tlFill.style.transform = `scaleY(${p})`;
+  tlHead.style.top = `${p * 100}%`;
+  tlHead.classList.toggle('visible', p > 0 && p < 1);
   tlItems.forEach(li => {
     const node = li.querySelector('.tl-node').getBoundingClientRect();
     li.classList.toggle('on', node.top + node.height / 2 < mark);
+  });
+}
+
+// ===== Certificates =====
+// Only what is on the certificates themselves – no personal data (address, candidate numbers) is shown.
+const certificates = [
+  {
+    issuer: "ICT-Bildung · Alpasana GmbH",
+    title: { en: "AI for Developers – develop better, faster with Claude & Codex", de: "AI for Developers – develop better, faster with Claude & Codex" },
+    value: 0.952, center: "95.2%",
+    scoreLabel: { en: "Overall result", de: "Gesamtergebnis" },
+    facts: [
+      { en: "Level Professional", de: "Niveau Professional" },
+      { en: "6 hours", de: "6 Stunden" },
+      { en: "Issued 02.09.2026", de: "Ausgestellt 02.09.2026" },
+      { en: "Valid until 02.09.2028", de: "Gültig bis 02.09.2028" },
+    ],
+    verify: "https://ict-bildung.ch/verify.php?id=D94CE21A55",
+    icon: "ai",
+  },
+  {
+    issuer: "ICT-Bildung · Alpasana GmbH",
+    title: { en: "Application Developer: AI Transformation – Certification", de: "Applikationsentwickler: KI-Transformation – Zertifizierung" },
+    value: 0.874, center: "87.4%",
+    scoreLabel: { en: "Overall result", de: "Gesamtergebnis" },
+    facts: [
+      { en: "Level Professional", de: "Niveau Professional" },
+      { en: "15 hours", de: "15 Stunden" },
+      { en: "Issued 05.11.2026", de: "Ausgestellt 05.11.2026" },
+      { en: "Valid until 05.11.2028", de: "Gültig bis 05.11.2028" },
+    ],
+    verify: "https://ict-bildung.ch/verify.php?id=16BF32A920",
+    icon: "ai",
+  },
+  {
+    issuer: "Cambridge English",
+    title: { en: "B2 First – English", de: "B2 First – Englisch" },
+    value: 177 / 190, center: "B2",
+    scoreLabel: { en: "Score 177 · Grade B", de: "177 Punkte · Grade B" },
+    facts: [
+      { en: "CEFR level B2", de: "Niveau B2 (GER)" },
+      { en: "Exam March 2026", de: "Prüfung März 2026" },
+    ],
+    verify: null,
+    icon: "lang",
+  },
+  {
+    issuer: { en: "DELF · Exam centre Aarau", de: "DELF · Prüfungszentrum Aarau" },
+    title: { en: "DELF B1 – French", de: "DELF B1 – Französisch" },
+    value: 0.71, center: "B1",
+    scoreLabel: { en: "71 / 100 points", de: "71 / 100 Punkte" },
+    facts: [
+      { en: "CEFR level B1", de: "Niveau B1 (GER)" },
+      { en: "Passed April 2026", de: "Bestanden April 2026" },
+    ],
+    verify: null,
+    icon: "lang",
+  },
+];
+const CERT_ICONS = {
+  ai: ART.ai,
+  lang: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>',
+};
+const certGrid = document.getElementById('certGrid');
+// Static parts (ring, icon) are built once; texts are filled in per language
+certGrid.innerHTML = certificates.map((c, i) => `
+  <article class="cert reveal" style="--d:${i * 90}ms">
+    <div class="cert-top">
+      <span class="cert-icon" aria-hidden="true">${CERT_ICONS[c.icon]}</span>
+      <div class="cert-ring" style="--p:${c.value.toFixed(3)}">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="ring-bg" cx="40" cy="40" r="34"/>
+          <circle class="ring-fg" cx="40" cy="40" r="34"/>
+        </svg>
+        <span class="ring-value">${c.center}</span>
+      </div>
+    </div>
+    <div class="cert-text"></div>
+  </article>`).join('');
+const certTexts = [...certGrid.querySelectorAll('.cert-text')];
+function renderCertTexts() {
+  certificates.forEach((c, i) => {
+    certTexts[i].innerHTML = `
+      <span class="cert-issuer">${L(c.issuer)}</span>
+      <h3>${L(c.title)}</h3>
+      <p class="cert-score">${L(c.scoreLabel)}</p>
+      <ul class="cert-facts">${c.facts.map(f => `<li>${L(f)}</li>`).join('')}</ul>
+      ${c.verify
+        ? `<a class="btn btn-primary small cert-verify" href="${c.verify}" target="_blank" rel="noreferrer">${t('verify')} <span aria-hidden="true">↗</span></a>`
+        : `<span class="cert-official">${t('officialExam')}</span>`}`;
   });
 }
 
@@ -444,8 +606,10 @@ const codeText = () => `print("Doruk Güler")\nprint('"${t('console')}"')`;
 const typedEl = document.getElementById('typed');
 let typingDone = false;
 function showHero() {
+  if (introSkipped) return;
   [['heroTitle', 150], ['heroBio', 300], ['heroBtns', 500]].forEach(([id, d]) =>
     setTimeout(() => document.getElementById(id).classList.add('show'), d));
+  setTimeout(unlockScroll, 1200);   // after the buttons have faded in
 }
 
 // ===== Apply language to the whole page =====
@@ -456,18 +620,13 @@ function applyLang() {
 
   document.querySelectorAll('[data-i18n]').forEach(el => {
     const key = el.dataset.i18n;
-    if (key === 'about1') {
-      el.innerHTML = t('about1')
-        .replace('{article}', `<span class="age-article">${ageArticle}</span>`)
-        .replace('{age}', `<span class="age">${age}</span>`);
-    } else {
-      el.innerHTML = t(key);
-    }
+    el.innerHTML = t(key).replace('{age}', `<span class="age">${age}</span>`);
   });
   document.querySelectorAll('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
 
   renderProjectTexts();
   renderJourneyTexts();
+  renderCertTexts();
   if (typingDone) typedEl.textContent = codeText();
 
   document.querySelectorAll('.lang-switch button').forEach(b => {
@@ -494,11 +653,63 @@ function updateProgress() {
   progress.style.transform = `scaleX(${h.scrollTop / (h.scrollHeight - h.clientHeight || 1)})`;
 }
 
-window.addEventListener('scroll', () => { kick(); updateProgress(); updateTimeline(); }, { passive: true });
-window.addEventListener('resize', () => { kick(); render(); updateTimeline(); });
+// ===== Footer: the quote is written only when you keep scrolling at the very end =====
+// The page can't scroll further at the bottom, so wheel / touch / keys feed a "virtual" scroll:
+// down writes the quote (then the green Doruk appears), up erases it first and only then scrolls the page.
+const footer = document.querySelector('.site-footer');
+const WRITE_DISTANCE = 1400;   // virtual scroll pixels needed to write everything
+let footerP = 0;              // 0 = nothing written … 1 = quote and signature complete
+
+function setFooter(v) {
+  footerP = clamp(v);
+  footer.style.setProperty('--write', clamp(footerP / 0.75).toFixed(3));
+  footer.style.setProperty('--sign', clamp((footerP - 0.8) / 0.2).toFixed(3));
+  footer.classList.toggle('writing', footerP > 0);
+}
+const atBottom = () =>
+  window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+
+function feedFooter(dy, e) {
+  if (reduceMotion || document.documentElement.classList.contains('intro-lock') || !atBottom()) return;
+  if ((dy > 0 && footerP < 1) || (dy < 0 && footerP > 0)) {
+    if (e && e.cancelable) e.preventDefault();   // up: erase first, don't move the page yet
+    setFooter(footerP + dy / WRITE_DISTANCE);
+  }
+}
+window.addEventListener('wheel', e => {
+  const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerHeight : 1;
+  feedFooter(e.deltaY * unit, e);
+}, { passive: false });
+
+let touchY = null;
+window.addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+window.addEventListener('touchmove', e => {
+  if (touchY === null) return;
+  const y = e.touches[0].clientY;
+  feedFooter((touchY - y) * 2, e);
+  touchY = y;
+}, { passive: false });
+window.addEventListener('touchend', () => { touchY = null; }, { passive: true });
+
+window.addEventListener('keydown', e => {
+  if (e.target.closest && e.target.closest('input, textarea')) return;   // typing in the console
+  const page = window.innerHeight * 0.8;
+  const map = { ArrowDown: 120, ArrowUp: -120, PageDown: page, PageUp: -page, ' ': e.shiftKey ? -page : page, End: WRITE_DISTANCE };
+  if (e.key in map) feedFooter(map[e.key], e);
+});
+
+function updateFooter() {
+  if (reduceMotion) { setFooter(1); return; }
+  // left the end of the page some other way (scrollbar, sidebar link): start over next time
+  if (footerP > 0 && footer.getBoundingClientRect().top > window.innerHeight) setFooter(0);
+}
+
+window.addEventListener('scroll', () => { kick(); updateProgress(); updateTimeline(); updateFooter(); }, { passive: true });
+window.addEventListener('resize', () => { kick(); render(); updateTimeline(); updateFooter(); });
 kick();
 updateProgress();
 updateTimeline();
+updateFooter();
 
 // ===== Reveal on scroll + counters =====
 function countUp(el) {
@@ -533,7 +744,26 @@ const navIo = new IntersectionObserver(entries => {
 }, { rootMargin: '-45% 0px -50% 0px' });
 document.querySelectorAll('section[id]').forEach(s => navIo.observe(s));
 
-// ===== Start typing =====
+// ===== Start typing (skippable) =====
+const skipBtn = document.getElementById('skipIntro');
+let introTimer = null;
+let introSkipped = false;
+
+function skipIntro() {
+  if (introSkipped || !document.documentElement.classList.contains('intro-lock')) return;
+  introSkipped = true;
+  clearTimeout(introTimer);
+  if (!typingDone) {
+    typedEl.textContent = codeText();
+    typingDone = true;
+    document.dispatchEvent(new Event('console-ready'));
+  }
+  ['heroTitle', 'heroBio', 'heroBtns'].forEach(id => document.getElementById(id).classList.add('show'));
+  unlockScroll();
+}
+skipBtn.addEventListener('click', skipIntro);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') skipIntro(); });
+
 if (reduceMotion) {
   typedEl.textContent = codeText();
   typingDone = true;
@@ -542,13 +772,14 @@ if (reduceMotion) {
 } else {
   let n = 0;
   (function tick() {
+    if (introSkipped) return;
     const text = codeText();   // re-read each step, so switching language while typing just continues
     if (n < text.length) {
       typedEl.textContent = text.slice(0, ++n);
-      setTimeout(tick, 45);
+      introTimer = setTimeout(tick, 45);
     } else {
       typingDone = true;
-      setTimeout(showHero, 500);
+      introTimer = setTimeout(showHero, 500);
       document.dispatchEvent(new Event('console-ready'));
     }
   })();
