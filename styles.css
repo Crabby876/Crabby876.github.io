@@ -1230,3 +1230,330 @@ html.intro-lock .skip-intro { opacity: 1; visibility: visible; }
 .cert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 0.4rem; }
 .cert-actions .btn.small { margin-top: 0; padding: 0.55rem 1rem; font-size: 0.82rem; }
 .cert-official { margin: 0 0 0.8rem; }
+
+/* ===== ~/tech-stack: interactive terminal (same look as the homepage terminal) ===== */
+.tile-full { grid-column: 1 / -1; }
+.techstack {
+  --ts-bg: hsl(165 30% 10%);                 /* homepage terminal background */
+  --ts-text: hsl(150 15% 85%);               /* homepage terminal text */
+  --ts-line: hsl(150 15% 75% / 0.12);        /* homepage terminal divider */
+  --ts-logo: var(--accent);                  /* logo colour = terminal accent */
+  --ts-label: var(--muted-light);            /* secondary text */
+  --ts-gap: 34px;
+  position: relative;
+  margin-top: 6rem;
+}
+/* soft glow + dot grid behind the block */
+.techstack::before {
+  content: "";
+  position: absolute;
+  inset: -40px -24px;
+  background:
+    radial-gradient(ellipse 60% 45% at 50% 40%, hsl(158 50% 45% / 0.12), transparent 70%),
+    radial-gradient(hsl(150 15% 75% / 0.08) 1px, transparent 1px) 0 0 / 20px 20px;
+  -webkit-mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
+  mask-image: radial-gradient(ellipse at center, #000 35%, transparent 75%);
+  pointer-events: none;
+}
+.techstack > * { position: relative; }
+
+.ts-head { text-align: center; margin-bottom: 2rem; }
+.ts-title {
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 500;
+  font-size: clamp(1.8rem, 4.5vw, 2.8rem);
+  letter-spacing: -0.02em;
+  margin: 0 0 0.6rem;
+}
+.ts-tilde { color: var(--accent); }
+.ts-sub { color: var(--muted-light); }
+
+.ts-terminal {
+  max-width: 860px;
+  margin: 0 auto;
+  background: var(--ts-bg);
+  border: 1px solid var(--ts-line);
+  border-radius: 18px;
+  box-shadow: var(--shadow-glass);
+  overflow: hidden;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.9rem;
+  color: var(--ts-text);
+}
+.ts-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 12px 16px;
+  border-bottom: 1px solid var(--ts-line);
+}
+.ts-bar-title {
+  flex: 1;
+  min-width: 0;
+  margin-left: 10px;
+  font-size: 0.78rem;
+  color: var(--ts-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ts-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid var(--ts-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ts-text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.18s, color 0.18s;
+}
+.ts-home svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ts-home:hover { border-color: var(--accent); color: var(--accent); }
+.ts-home[hidden] { display: none; }
+
+.ts-screen {
+  height: 250px;                 /* fixed: commands never push the page around */
+  overflow-y: auto;
+  padding: 16px 20px 4px;
+  line-height: 1.75;
+  scrollbar-width: thin;
+  scrollbar-color: hsl(158 50% 45% / 0.4) transparent;
+}
+.ts-line { white-space: pre-wrap; overflow-wrap: anywhere; }
+.ts-ps-user { color: var(--accent); }
+.ts-ps-path { color: var(--ts-text); }
+.ts-ps-sep { color: var(--ts-label); }
+.ts-echo { margin-top: 0.15rem; }
+.ts-dim { color: hsl(150 15% 85% / 0.45); }
+.ts-err { color: hsl(0 75% 72%); }        /* same red as the hero console errors */
+
+.ts-dirs, .ts-files { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; margin: 2px 0 6px; }
+.ts-dir {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 32px;                 /* touch friendly */
+  padding: 2px 8px;
+  margin-left: -8px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.ts-dir svg { width: 15px; height: 15px; fill: hsl(158 50% 45% / 0.18); stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; }
+.ts-dir:hover { background: hsl(158 50% 45% / 0.12); }
+.ts-up { color: var(--ts-label); }
+.ts-file { color: hsl(158 45% 70%); }
+.ts-help { margin: 2px 0 6px; }
+.ts-help-row { display: grid; grid-template-columns: 14ch 1fr; gap: 1ch; }
+.ts-help-cmd { color: var(--accent); }
+
+.ts-input-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.6ch;
+  padding: 4px 20px 16px;
+  cursor: text;
+}
+.ts-field { position: relative; flex: 1 1 10ch; min-width: 10ch; display: flex; }
+.ts-input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--ts-text);
+  font: inherit;
+  caret-color: var(--accent);
+}
+/* blinking block cursor while the line is empty and not focused */
+.ts-cursor {
+  position: absolute;
+  left: 0; top: 50%;
+  width: 9px; height: 1.15em;
+  margin-top: -0.58em;
+  background: var(--accent);
+  animation: blink 1s steps(1) infinite;
+  pointer-events: none;
+}
+.ts-input:focus + .ts-cursor,
+.ts-input:not(:placeholder-shown) + .ts-cursor { display: none; }
+.ts-terminal :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ts-input:focus-visible { outline: none; }
+.ts-terminal:focus-within { border-color: hsl(158 50% 45% / 0.45); }
+
+/* status line between terminal and logos */
+.ts-status {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  max-width: 860px;
+  margin: 14px auto 0;
+  padding: 0 4px 12px;
+  border-bottom: 1px solid var(--ts-line);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.75rem;
+  color: var(--ts-label);
+}
+.ts-led {
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 8px hsl(158 50% 45% / 0.7);
+  vertical-align: middle;
+}
+
+/* ---------- Logo area ---------- */
+.ts-logos {
+  max-width: 960px;
+  height: 120px;                    /* fixed: no layout shift between folders */
+  margin: 1.4rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;          /* static row is centred */
+  overflow: hidden;
+  transition: opacity 0.18s ease;
+}
+.ts-logos.fading { opacity: 0; }
+.ts-logos.is-marquee {
+  justify-content: flex-start;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent);
+}
+.ts-track { display: flex; width: max-content; }
+.ts-set { display: flex; gap: var(--ts-gap); }
+.is-marquee .ts-set { padding-right: var(--ts-gap); }   /* same gap between the copies */
+.is-marquee .ts-track {
+  animation: ts-marquee var(--dur, 20s) linear infinite;
+  will-change: transform;
+}
+/* moves from left to right; the copies make it seamless */
+@keyframes ts-marquee {
+  from { transform: translateX(calc(-1 * var(--shift, 0px))); }
+  to   { transform: translateX(0); }
+}
+.ts-logos:hover .ts-track,
+.ts-logos:focus-within .ts-track,
+.ts-logos.offscreen .ts-track { animation-play-state: paused; }
+
+.ts-logo {
+  margin: 0;
+  width: 84px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.ts-glyph { display: block; transition: transform 0.18s ease, filter 0.18s ease; }
+.ts-icon {
+  display: block;
+  width: 40px; height: 40px;
+  background-color: var(--ts-logo);
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+.ts-logo:hover .ts-glyph {
+  transform: scale(1.1);
+  filter: brightness(1.3) drop-shadow(0 0 8px hsl(158 50% 45% / 0.55));
+}
+.ts-name {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 0.74rem;
+  color: var(--ts-label);
+  white-space: nowrap;
+}
+.ts-logo.enter { animation: ts-in 0.3s var(--ease) both; animation-delay: calc(var(--i) * 60ms); }
+@keyframes ts-in { from { opacity: 0; transform: translateY(10px); } }
+
+@media (max-width: 700px) {
+  .techstack { --ts-gap: 20px; margin-top: 4.5rem; }
+  .ts-terminal { font-size: 0.8rem; }
+  .ts-screen { height: 230px; padding: 14px 14px 4px; }
+  .ts-input-row { padding: 4px 14px 14px; }
+  .ts-help-row { grid-template-columns: 1fr; gap: 0; margin-bottom: 4px; }
+  .ts-logo { width: 66px; }
+  .ts-icon { width: 32px; height: 32px; }
+  .ts-logos { height: 104px; }
+  .ts-status { font-size: 0.7rem; }
+}
+
+/* no movement: static, wrapped logo layout */
+@media (prefers-reduced-motion: reduce) {
+  .ts-logos { height: auto; min-height: 120px; padding: 10px 0; }
+  .ts-track { width: auto; }
+  .ts-set { flex-wrap: wrap; justify-content: center; row-gap: 18px; }
+  .ts-logo.enter { animation: none; }
+  .ts-cursor { animation: none; }
+}
+
+/* ===== ~/tech-stack: compact, as the half next to "Im Moment" ===== */
+.bento .techstack {
+  --ts-gap: 18px;
+  margin-top: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bento .techstack::before { inset: -16px -10px; }
+.tile-now { justify-content: center; }
+.bento .ts-head { text-align: left; margin-bottom: 0.9rem; }
+.bento .ts-title { font-size: 1.45rem; margin-bottom: 0.25rem; }
+.bento .ts-sub { font-size: 0.9rem; }
+.bento .ts-terminal { max-width: none; width: 100%; font-size: 0.76rem; border-radius: 14px; }
+.bento .ts-bar { padding: 9px 10px 9px 12px; }
+.bento .ts-bar .dot { width: 9px; height: 9px; }
+.bento .ts-bar-title { font-size: 0.7rem; }
+.bento .ts-home { padding: 3px 8px; font-size: 0.68rem; }
+.bento .ts-screen { height: 168px; padding: 10px 14px 2px; line-height: 1.65; }
+.bento .ts-dirs, .bento .ts-files { gap: 0 12px; }
+.bento .ts-dir { min-height: 28px; padding: 1px 6px; margin-left: -6px; gap: 5px; }
+.bento .ts-dir svg { width: 13px; height: 13px; }
+.bento .ts-input-row { padding: 2px 14px 10px; }
+.bento .ts-cursor { width: 7px; }
+.bento .ts-help-row { grid-template-columns: 13ch 1fr; }
+.bento .ts-status { max-width: none; width: 100%; margin: 10px 0 0; padding-bottom: 8px; font-size: 0.66rem; }
+.bento .ts-logos { max-width: none; width: 100%; height: 84px; margin: 0.7rem 0 0; }
+.bento .ts-logo { width: 58px; gap: 7px; }
+.bento .ts-icon { width: 26px; height: 26px; }
+.bento .ts-name { font-size: 0.64rem; }
+
+/* tablets and phones: the bento has 2 columns, the tech stack takes the full row below "Im Moment" */
+@media (max-width: 1000px) {
+  .bento .ts-head { text-align: center; }
+  .bento .ts-screen { height: 190px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento .ts-logos { height: auto; min-height: 84px; }
+}
+
+/* Timeline cards wait 50px off to the side before they slide in: keep that inside the section */
+#journey { overflow-x: clip; }
+
+/* Logos live inside the terminal: between the ls output and the prompt */
+.ts-terminal .ts-logos,
+.bento .ts-terminal .ts-logos {
+  width: 100%;
+  max-width: none;
+  height: 82px;
+  margin: 0;
+  padding: 0 6px;
+  border-top: 1px dashed var(--ts-line);
+  border-bottom: 1px dashed var(--ts-line);
+}
+.bento .ts-screen { height: 132px; }
+@media (max-width: 1000px) { .bento .ts-screen { height: 150px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ts-terminal .ts-logos, .bento .ts-terminal .ts-logos { height: auto; min-height: 82px; padding: 8px 6px; }
+}
+.ts-logos + .ts-input-row { padding-top: 9px; }

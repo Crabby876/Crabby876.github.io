@@ -61,6 +61,7 @@ const T = {
     console: "From curiosity to code. From ideas to impact.",
     navCerts: "Certificates",
     skipIntro: "Skip intro",
+    tsSub: "Explore the technologies behind my projects.",
     openPdf: "Open PDF",
     downloadPdf: "Download",
     bIntroTitle: "IMS student from Switzerland",
@@ -109,6 +110,7 @@ const T = {
     console: "Aus Neugier wird Code. Aus Ideen wird Wirkung.",
     navCerts: "Zertifikate",
     skipIntro: "Intro überspringen",
+    tsSub: "Entdecke die Technologien hinter meinen Projekten.",
     openPdf: "PDF öffnen",
     downloadPdf: "Herunterladen",
     bIntroTitle: "IMS-Schüler aus der Schweiz",
@@ -148,23 +150,6 @@ const age = getAge(new Date(2007, 11, 28)); // months count from 0, so 11 = Dece
 const ageArticle = age === 8 || age === 11 || age === 18 || (age >= 80 && age < 90) ? 'an' : 'a';
 document.getElementById('ageStat').dataset.count = age;
 
-// ===== Skills marquee =====
-const skills = [
-  { name: "C#",         icon: "devicon-csharp-plain" },
-  { name: "Python",     icon: "devicon-python-plain" },
-  { name: "JavaScript", icon: "devicon-javascript-plain" },
-  { name: "PHP",        icon: "devicon-php-plain" },
-  { name: "HTML",       icon: "devicon-html5-plain" },
-  { name: "CSS",        icon: "devicon-css3-plain" },
-  { name: "MySQL",      icon: "devicon-mysql-plain" },
-  { name: "PowerShell", icon: "devicon-powershell-plain" },
-  { name: "Unity",      icon: "devicon-unity-plain" },
-  { name: "Git",        icon: "devicon-git-plain" },
-  { name: "GitHub",     icon: "devicon-github-plain" },
-];
-document.getElementById('marquee').innerHTML = [...skills, ...skills].map(s => `
-  <div class="skill"><i class="${s.icon}"></i><span>${s.name}</span></div>
-`).join('');
 
 // ===== Projects =====
 const techIcons = {
@@ -644,6 +629,7 @@ function applyLang() {
     b.setAttribute('aria-pressed', String(b.dataset.lang === lang));
   });
   document.querySelector('.lang-switch').dataset.active = lang;
+  document.dispatchEvent(new Event('langchange'));
 }
 
 document.querySelectorAll('.lang-switch button').forEach(b => b.addEventListener('click', () => {

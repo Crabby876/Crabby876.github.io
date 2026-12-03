@@ -89,19 +89,47 @@
             <p data-i18n="bAi">AI is changing how software gets built. I'm taking courses and becoming an expert in developing with AI.</p>
             <a href="#certificates" class="card-link" data-i18n="bAiLink">See my certificates →</a>
           </article>
-          <article class="tile tile-half reveal">
+          <article class="tile tile-half tile-now reveal">
             <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
             <h3 data-i18n="bNowTitle">Right now</h3>
             <p data-i18n="bNow">Building a website for my first client – an exciting step into real projects.</p>
           </article>
-          <article class="tile tile-half tile-skills reveal" style="--d:100ms">
-            <span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
-            <h3 data-i18n="bSkillsTitle">My toolbox</h3>
-            <div class="marquee-mask">
-              <div class="marquee" id="marquee"></div>
+
+          <!-- ~/tech-stack: interactive terminal -->
+          <div class="techstack tile-half" id="tech-stack">
+            <div class="ts-head reveal">
+              <h2 class="ts-title"><span class="ts-tilde">~/</span>tech-stack</h2>
+              <p class="ts-sub" data-i18n="tsSub">Explore the technologies behind my projects.</p>
             </div>
-          </article>
+
+            <div class="ts-terminal reveal" id="tsTerminal">
+              <div class="ts-bar">
+                <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+                <span class="ts-bar-title" id="tsBarTitle">doruk@portfolio: ~/tech-stack</span>
+                <button type="button" class="ts-home" id="tsHome" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
+                  <span>cd ~</span>
+                </button>
+              </div>
+              <div class="ts-screen" id="tsScreen" role="log" aria-live="polite"></div>
+              <div class="ts-logos" id="tsLogos"><div class="ts-track" id="tsTrack"></div></div>
+              <label class="ts-input-row" for="tsInput">
+                <span class="ts-prompt" id="tsPrompt"></span>
+                <span class="ts-field">
+                  <input id="tsInput" class="ts-input" type="text" placeholder=" " maxlength="120" spellcheck="false" autocomplete="off" autocapitalize="off" />
+                  <span class="ts-cursor" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+
+            <div class="ts-status reveal" aria-live="polite">
+              <span><span class="ts-led" aria-hidden="true"></span><span id="tsStatusPath">~/tech-stack</span></span>
+              <span id="tsStatusCount"></span>
+            </div>
+
+          </div>
         </div>
+
       </div>
     </section>
 
@@ -177,5 +205,6 @@
 
   <script src="script.js"></script>
   <script src="console.js"></script>
+  <script src="techstack.js"></script>
 </body>
 </html>
