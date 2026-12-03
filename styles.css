@@ -1225,3 +1225,8 @@ html.intro-lock .skip-intro { opacity: 1; visibility: visible; }
 }
 .site-footer.writing .keep-scrolling { opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .keep-scrolling { display: none; } }
+
+/* Certificate buttons: verify / open PDF / download */
+.cert-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 0.4rem; }
+.cert-actions .btn.small { margin-top: 0; padding: 0.55rem 1rem; font-size: 0.82rem; }
+.cert-official { margin: 0 0 0.8rem; }

@@ -61,6 +61,8 @@ const T = {
     console: "From curiosity to code. From ideas to impact.",
     navCerts: "Certificates",
     skipIntro: "Skip intro",
+    openPdf: "Open PDF",
+    downloadPdf: "Download",
     bIntroTitle: "IMS student from Switzerland",
     bIntro: "I'm {age} and passionate about computer science and technology – with every project I build, my skills grow a little more.",
     bStartTitle: "From Scratch to real code",
@@ -107,6 +109,8 @@ const T = {
     console: "Aus Neugier wird Code. Aus Ideen wird Wirkung.",
     navCerts: "Zertifikate",
     skipIntro: "Intro überspringen",
+    openPdf: "PDF öffnen",
+    downloadPdf: "Herunterladen",
     bIntroTitle: "IMS-Schüler aus der Schweiz",
     bIntro: "Ich bin {age} und begeistere mich für Informatik und Technik – mit jedem Projekt, das ich baue, wachsen meine Skills ein Stück weiter.",
     bStartTitle: "Von Scratch zu echtem Code",
@@ -525,6 +529,7 @@ const certificates = [
       { en: "Valid until 02.09.2028", de: "Gültig bis 02.09.2028" },
     ],
     verify: "https://ict-bildung.ch/verify.php?id=D94CE21A55",
+    pdf: "certs/ict-ai-for-developers.pdf",
     icon: "ai",
   },
   {
@@ -539,6 +544,7 @@ const certificates = [
       { en: "Valid until 05.11.2028", de: "Gültig bis 05.11.2028" },
     ],
     verify: "https://ict-bildung.ch/verify.php?id=16BF32A920",
+    pdf: "certs/ict-ki-transformation.pdf",
     icon: "ai",
   },
   {
@@ -551,6 +557,7 @@ const certificates = [
       { en: "Exam March 2026", de: "Prüfung März 2026" },
     ],
     verify: null,
+    pdf: "certs/cambridge-b2-first.pdf",
     icon: "lang",
   },
   {
@@ -563,6 +570,7 @@ const certificates = [
       { en: "Passed April 2026", de: "Bestanden April 2026" },
     ],
     verify: null,
+    pdf: "certs/delf-b1.pdf",
     icon: "lang",
   },
 ];
@@ -594,9 +602,12 @@ function renderCertTexts() {
       <h3>${L(c.title)}</h3>
       <p class="cert-score">${L(c.scoreLabel)}</p>
       <ul class="cert-facts">${c.facts.map(f => `<li>${L(f)}</li>`).join('')}</ul>
-      ${c.verify
-        ? `<a class="btn btn-primary small cert-verify" href="${c.verify}" target="_blank" rel="noreferrer">${t('verify')} <span aria-hidden="true">↗</span></a>`
-        : `<span class="cert-official">${t('officialExam')}</span>`}`;
+      ${c.verify ? '' : `<span class="cert-official">${t('officialExam')}</span>`}
+      <div class="cert-actions">
+        ${c.verify ? `<a class="btn btn-primary small" href="${c.verify}" target="_blank" rel="noreferrer">${t('verify')} <span aria-hidden="true">↗</span></a>` : ''}
+        <a class="btn btn-ghost small" href="${c.pdf}" target="_blank" rel="noreferrer">${t('openPdf')} <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost small" href="${c.pdf}" download>${t('downloadPdf')} <span aria-hidden="true">↓</span></a>
+      </div>`;
   });
 }
 
